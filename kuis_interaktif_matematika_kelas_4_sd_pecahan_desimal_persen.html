@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif Matematika Kelas 4 SD</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- MathJax untuk merender pecahan matematika dengan rapi -->
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Memastikan elemen MathJax inline tetap sejajar dengan teks (tidak turun baris baru) */
+        mjx-container[jax="SVG"] {
+            display: inline-flex !important;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 0.15em !important;
+        }
+        mjx-container[jax="SVG"][display="true"] {
+            display: flex !important;
+            justify-content: center;
+            margin: 0.75em 0 !important;
+        }
+        /* Custom scrollbar untuk panel navigasi */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Kuis Matematika Kelas 4 SD</h1>
+                    <p class="text-xs sm:text-sm text-slate-500">Pecahan Senilai, Membandingkan & Mengurutkan (Pecahan, Desimal, Persen)</p>
+                </div>
+            </div>
+
+            <!-- Status Penyimpanan Otomatis & Skor -->
+            <div class="flex items-center gap-2 sm:gap-4 ml-auto">
+                <div id="save-indicator" class="flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Tersimpan Otomatis</span>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl text-center">
+                    <span class="text-xs text-indigo-600 font-semibold block">Skor PG</span>
+                    <span id="header-score" class="text-sm sm:text-base font-extrabold text-indigo-900">0 / 30</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Identitas Siswa -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+            <div class="flex-grow grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="student-name" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Nama Siswa</label>
+                    <input type="text" id="student-name" placeholder="Ketik nama lengkapmu di sini..." 
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                </div>
+                <div>
+                    <label for="student-class" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Kelas / No. Absen</label>
+                    <input type="text" id="student-class" placeholder="Contoh: IV-A / 12" 
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                </div>
+            </div>
+            <div class="flex items-center gap-2 sm:self-end">
+                <button onclick="openSummaryModal()" class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Lihat Hasil
+                </button>
+                <button onclick="openResetModal()" class="px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-sm font-semibold rounded-xl transition" title="Ulangi Kuis dari Awal">
+                    Reset
+                </button>
+            </div>
+        </div>
+
+        <!-- Layout Grid: Kolom Soal (Kiri/Utama) & Navigasi Soal (Kanan/Bawah) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Area Soal (8 Kolom pada Desktop) -->
+            <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
+                <!-- Badge Info Soal -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <span id="q-number-badge" class="bg-indigo-600 text-white text-sm font-bold px-3 py-1 rounded-lg">Soal 1</span>
+                        <span id="q-type-badge" class="bg-slate-100 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded-lg">Pilihan Ganda</span>
+                    </div>
+                    <span id="q-topic-badge" class="text-xs font-medium text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Topik: Pecahan Senilai</span>
+                </div>
+
+                <!-- Konten Pertanyaan -->
+                <div id="question-container" class="fade-in">
+                    <div id="question-text" class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed mb-6">
+                        <!-- Teks soal dirender di sini -->
+                    </div>
+
+                    <!-- Opsi Jawaban (Pilihan Ganda atau Esai) -->
+                    <div id="answer-area" class="space-y-3">
+                        <!-- Pilihan ganda / Form esai dirender di sini -->
+                    </div>
+
+                    <!-- Umpan Balik Langsung (Benar/Salah + Pembahasan) -->
+                    <div id="feedback-box" class="hidden mt-6 p-4 rounded-xl border transition-all">
+                        <!-- Feedback dirender di sini -->
+                    </div>
+                </div>
+
+                <!-- Tombol Navigasi Sebelumnya / Selanjutnya -->
+                <div class="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <button id="btn-prev" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        Sebelumnya
+                    </button>
+
+                    <span id="progress-text" class="text-xs sm:text-sm font-medium text-slate-500">1 dari 40</span>
+
+                    <button id="btn-next" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2">
+                        Selanjutnya
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel Navigasi Nomor Soal (4 Kolom pada Desktop) -->
+            <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sticky top-20">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-bold text-slate-800 text-base">Navigasi Soal</h2>
+                    <span id="answered-count" class="text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">0 / 40 Terjawab</span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-100 rounded-full h-2 mb-4 overflow-hidden">
+                    <div id="progress-bar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <!-- Legenda Warna -->
+                <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 mb-4 pb-3 border-b border-slate-100">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Benar (PG)
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Salah (PG)
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> Esai Terisi
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded border-2 border-indigo-600 bg-white inline-block"></span> Sedang Dibuka
+                    </div>
+                </div>
+
+                <!-- Grid Nomor Pilihan Ganda (1 - 30) -->
+                <div class="mb-4">
+                    <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">I. Pilihan Ganda (1 - 30)</p>
+                    <div id="nav-grid-pg" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-6 gap-1.5">
+                        <!-- Tombol nomor 1-30 dirender JS -->
+                    </div>
+                </div>
+
+                <!-- Grid Nomor Uraian / Esai (31 - 40) -->
+                <div>
+                    <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">II. Uraian / Esai (1 - 10)</p>
+                    <div id="nav-grid-essay" class="grid grid-cols-5 gap-1.5">
+                        <!-- Tombol nomor esai dirender JS -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modal Konfirmasi Reset (Menggantikan confirm() bawaan browser) -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl fade-in">
+            <div class="flex items-center gap-3 text-rose-600 mb-3">
+                <div class="bg-rose-100 p-2 rounded-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Hapus Semua Jawaban?</h3>
+            </div>
+            <p class="text-sm text-slate-600 mb-6">Semua jawaban yang sudah kamu isi dan tersimpan akan dihapus permanen. Kamu akan mengulang kuis dari soal nomor 1.</p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">Batal</button>
+                <button onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">Ya, Reset Semua</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Rekap Hasil Kuis -->
+    <div id="summary-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl fade-in max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="text-lg font-bold text-slate-900">Rekap Hasil Pengerjaan Kuis</h3>
+                <button onclick="closeSummaryModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-4 mb-4 border border-slate-200">
+                <p class="text-sm text-slate-600">Nama Siswa: <strong id="summary-name" class="text-slate-900">-</strong></p>
+                <p class="text-sm text-slate-600">Kelas / Absen: <strong id="summary-class" class="text-slate-900">-</strong></p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 mb-5 text-center">
+                <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl">
+                    <span class="block text-xs font-semibold text-emerald-700">PG Benar</span>
+                    <span id="summary-correct" class="text-2xl font-extrabold text-emerald-800">0</span>
+                </div>
+                <div class="bg-rose-50 border border-rose-200 p-3 rounded-xl">
+                    <span class="block text-xs font-semibold text-rose-700">PG Salah</span>
+                    <span id="summary-wrong" class="text-2xl font-extrabold text-rose-800">0</span>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-200 p-3 rounded-xl">
+                    <span class="block text-xs font-semibold text-indigo-700">Nilai PG (100)</span>
+                    <span id="summary-grade" class="text-2xl font-extrabold text-indigo-800">0</span>
+                </div>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 mb-5 text-sm text-amber-900">
+                <p class="font-semibold mb-1">Status Soal Esai (Uraian):</p>
+                <p id="summary-essay-status">0 dari 10 soal esai telah dijawab dan dicocokkan dengan kunci pembahasan.</p>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="closeSummaryModal()" class="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl">Tutup & Lanjutkan Belajar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // DATA SOAL LENGKAP (30 PG + 10 ESAI)
+        // ==========================================
+        const questionsData = [
+            // --- BAGIAN I: PILIHAN GANDA (1 - 30) ---
+            {
+                id: 1, type: 'pg', topic: 'Pecahan Senilai',
+                question: 'Pecahan yang senilai dengan $\\frac{2}{3}$ adalah ...',
+                options: ['$\\frac{4}{9}$', '$\\frac{6}{9}$', '$\\frac{4}{5}$', '$\\frac{8}{15}$'],
+                correctIndex: 1,
+                explanation: 'Pembilang dan penyebut pada $\\frac{2}{3}$ sama-sama dikalikan $3$, sehingga menjadi $\\frac{2 \\times 3}{3 \\times 3} = \\frac{6}{9}$.'
+            },
+            {
+                id: 2, type: 'pg', topic: 'Pecahan Senilai',
+                question: 'Nilai $n$ yang tepat agar pecahan $\\frac{3}{5} = \\frac{n}{20}$ menjadi senilai adalah ...',
+                options: ['9', '10', '12', '15'],
+                correctIndex: 2,
+                explanation: 'Penyebut $5$ menjadi $20$ karena dikali $4$. Maka pembilang juga harus dikali $4$: $3 \\times 4 = 12$.'
+            },
+            {
+                id: 3, type: 'pg', topic: 'Pecahan Senilai',
+                question: 'Bentuk paling sederhana dari pecahan $\\frac{18}{24}$ adalah ...',
+                options: ['$\\frac{9}{12}$', '$\\frac{6}{8}$', '$\\frac{3}{4}$', '$\\frac{2}{3}$'],
+                correctIndex: 2,
+                explanation: 'Bagi pembilang dan penyebut dengan FPB dari $18$ dan $24$, yaitu $6$: $\\frac{18 \\div 6}{24 \\div 6} = \\frac{3}{4}$.'
+            },
+            {
+                id: 4, type: 'pg', topic: 'Pecahan Senilai',
+                question: 'Berikut ini pecahan yang <strong>tidak</strong> senilai dengan $\\frac{1}{2}$ adalah ...',
+                options: ['$\\frac{4}{8}$', '$\\frac{7}{14}$', '$\\frac{9}{16}$', '$\\frac{11}{22}$'],
+                correctIndex: 2,
+                explanation: 'Pecahan yang senilai dengan $\\frac{1}{2}$ penyebutnya harus $2$ kali pembilangnya. Untuk pembilang $9$, seharusnya $\\frac{9}{18}$, bukan $\\frac{9}{16}$.'
+            },
+            {
+                id: 5, type: 'pg', topic: 'Pecahan Senilai',
+                question: 'Bentuk desimal yang senilai dengan pecahan $\\frac{3}{4}$ adalah ...',
+                options: ['$0,25$', '$0,34$', '$0,50$', '$0,75$'],
+                correctIndex: 3,
+                explanation: 'Ubah penyebut menjadi $100$: $\\frac{3 \\times 25}{4 \\times 25} = \\frac{75}{100} = 0,75$.'
+            },
+            {
+                id: 6, type: 'pg', topic: 'Pecahan Senilai',
+                question: 'Bentuk persen yang senilai dengan pecahan $\\frac{2}{5}$ adalah ...',
+                options: ['$20\\%$', '$25\\%$', '$40\\%$', '$50\\%$'],
+                correctIndex: 2,
+                explanation: 'Kalikan dengan $100\\%$: $\\frac{2}{5} \\times 100\\% = 40\\%$.'
+            },
+            {
+                id: 7, type: 'pg', topic: 'Membandingkan Pecahan',
+                question: 'Tanda pembanding yang tepat untuk mengisi titik-titik pada $\\frac{3}{8} \\dots \\frac{5}{8}$ adalah ...',
+                options: ['$<$', '$>$', '$=$', '$\\ge$'],
+                correctIndex: 0,
+                explanation: 'Karena penyebut sudah sama ($8$), cukup bandingkan pembilangnya: $3 < 5$, sehingga $\\frac{3}{8} < \\frac{5}{8}$.'
+            },
+            {
+                id: 8, type: 'pg', topic: 'Membandingkan Pecahan',
+                question: 'Tanda pembanding yang tepat untuk $\\frac{4}{7} \\dots \\frac{4}{9}$ adalah ...',
+                options: ['$<$', '$>$', '$=$', '$\\le$'],
+                correctIndex: 1,
+                explanation: 'Jika pembilang sama ($4$), pecahan dengan penyebut lebih kecil nilainya lebih besar ($7 < 9$, maka $\\frac{4}{7} > \\frac{4}{9}$).'
+            },
+            {
+                id: 9, type: 'pg', topic: 'Membandingkan Pecahan',
+                question: 'Perhatikan perbandingan berikut: $\\frac{2}{3} \\dots \\frac{3}{4}$. Tanda yang tepat untuk melengkapinya adalah ...',
+                options: ['$<$', '$>$', '$=$', '$\\ge$'],
+                correctIndex: 0,
+                explanation: 'Samakan penyebut menjadi $12$: $\\frac{2}{3} = \\frac{8}{12}$ dan $\\frac{3}{4} = \\frac{9}{12}$. Karena $8 < 9$, maka $\\frac{2}{3} < \\frac{3}{4}$.'
+            },
+            {
+                id: 10, type: 'pg', topic: 'Membandingkan Pecahan',
+                question: 'Manakah pernyataan perbandingan pecahan di bawah ini yang benar?',
+                options: ['$\\frac{1}{3} > \\frac{1}{2}$', '$\\frac{5}{6} < \\frac{4}{6}$', '$\\frac{3}{5} > \\frac{1}{2}$', '$\\frac{2}{7} = \\frac{4}{21}$'],
+                correctIndex: 2,
+                explanation: 'Samakan penyebut $\\frac{3}{5}$ dan $\\frac{1}{2}$ ke per $10$: $\\frac{6}{10} > \\frac{5}{10}$ bernilai benar.'
+            },
+            {
+                id: 11, type: 'pg', topic: 'Membandingkan Pecahan',
+                question: 'Ibu memotong semangka menjadi 8 bagian sama besar. Ayah memakan $\\frac{3}{8}$ bagian, sedangkan Kakak memakan $\\frac{2}{8}$ bagian. Siapakah yang memakan semangka lebih banyak?',
+                options: ['Ayah', 'Kakak', 'Keduanya sama banyak', 'Tidak dapat ditentukan'],
+                correctIndex: 0,
+                explanation: 'Bandingkan $\\frac{3}{8}$ dan $\\frac{2}{8}$. Karena $3 > 2$, maka Ayah memakan lebih banyak semangka.'
+            },
+            {
+                id: 12, type: 'pg', topic: 'Membandingkan Pecahan',
+                question: 'Di antara pecahan $\\frac{5}{6}$, $\\frac{3}{4}$, $\\frac{2}{3}$, dan $\\frac{7}{12}$, pecahan yang nilainya paling besar adalah ...',
+                options: ['$\\frac{5}{6}$', '$\\frac{3}{4}$', '$\\frac{2}{3}$', '$\\frac{7}{12}$'],
+                correctIndex: 0,
+                explanation: 'Samakan penyebut ke $12$: $\\frac{5}{6}=\\frac{10}{12}$, $\\frac{3}{4}=\\frac{9}{12}$, $\\frac{2}{3}=\\frac{8}{12}$, dan $\\frac{7}{12}$. Yang terbesar adalah $\\frac{10}{12}$ atau $\\frac{5}{6}$.'
+            },
+            {
+                id: 13, type: 'pg', topic: 'Membandingkan Pecahan, Desimal & Persen',
+                question: 'Tanda pembanding yang tepat untuk $0,6 \\dots \\frac{3}{5}$ adalah ...',
+                options: ['$<$', '$>$', '$=$', '$\\neq$'],
+                correctIndex: 2,
+                explanation: 'Ubah $\\frac{3}{5}$ menjadi desimal: $\\frac{3}{5} = \\frac{6}{10} = 0,6$. Jadi nilainya sama ($=$).'
+            },
+            {
+                id: 14, type: 'pg', topic: 'Membandingkan Pecahan, Desimal & Persen',
+                question: 'Tanda pembanding yang tepat untuk $45\\% \\dots 0,5$ adalah ...',
+                options: ['$<$', '$>$', '$=$', '$\\ge$'],
+                correctIndex: 0,
+                explanation: 'Ubah ke desimal: $45\\% = 0,45$ dan $0,5 = 0,50$. Karena $0,45 < 0,50$, tandanya adalah $<$.'
+            },
+            {
+                id: 15, type: 'pg', topic: 'Membandingkan Pecahan, Desimal & Persen',
+                question: 'Perhatikan perbandingan berikut: $\\frac{3}{4} \\dots 70\\%$. Tanda yang tepat adalah ...',
+                options: ['$<$', '$>$', '$=$', '$\\le$'],
+                correctIndex: 1,
+                explanation: '$\\frac{3}{4} = 75\\%$. Karena $75\\% > 70\\%$, maka tanda yang tepat adalah $>$.'
+            },
+            {
+                id: 16, type: 'pg', topic: 'Membandingkan Pecahan, Desimal & Persen',
+                question: 'Bilangan yang nilainya paling kecil di antara $0,8$; $75\\%$; dan $\\frac{7}{10}$ adalah ...',
+                options: ['$0,8$', '$75\\%$', '$\\frac{7}{10}$', 'Semua sama besar'],
+                correctIndex: 2,
+                explanation: 'Ubah ke desimal: $0,8 = 0,80$; $75\\% = 0,75$; dan $\\frac{7}{10} = 0,70$. Yang paling kecil adalah $0,70$ ($\\frac{7}{10}$).'
+            },
+            {
+                id: 17, type: 'pg', topic: 'Membandingkan Pecahan, Desimal & Persen',
+                question: 'Manakah hubungan perbandingan yang bernilai <strong>salah</strong>?',
+                options: ['$0,25 = 25\\%$', '$\\frac{1}{5} < 30\\%$', '$0,9 > 85\\%$', '$\\frac{4}{5} < 0,75$'],
+                correctIndex: 3,
+                explanation: 'Nilai $\\frac{4}{5} = 0,80$. Seharusnya $0,80 > 0,75$, sehingga pernyataan $\\frac{4}{5} < 0,75$ bernilai salah.'
+            },
+            {
+                id: 18, type: 'pg', topic: 'Membandingkan Pecahan, Desimal & Persen',
+                question: 'Toko A memberikan diskon sebesar $25\\%$, sedangkan Toko B memberikan potongan harga sebesar $\\frac{1}{5}$ dari harga barang. Toko manakah yang memberikan potongan harga lebih besar?',
+                options: ['Toko A', 'Toko B', 'Keduanya sama besar', 'Tidak ada diskon'],
+                correctIndex: 0,
+                explanation: 'Diskon Toko B adalah $\\frac{1}{5} = 20\\%$. Karena $25\\% > 20\\%$, maka Toko A memberikan potongan lebih besar.'
+            },
+            {
+                id: 19, type: 'pg', topic: 'Mengurutkan Pecahan',
+                question: 'Urutan pecahan $\\frac{4}{7}, \\frac{1}{7}, \\frac{6}{7}, \\frac{3}{7}$ dari yang terkecil ke terbesar adalah ...',
+                options: [
+                    '$\\frac{6}{7}, \\frac{4}{7}, \\frac{3}{7}, \\frac{1}{7}$',
+                    '$\\frac{1}{7}, \\frac{3}{7}, \\frac{4}{7}, \\frac{6}{7}$',
+                    '$\\frac{1}{7}, \\frac{4}{7}, \\frac{3}{7}, \\frac{6}{7}$',
+                    '$\\frac{3}{7}, \\frac{1}{7}, \\frac{4}{7}, \\frac{6}{7}$'
+                ],
+                correctIndex: 1,
+                explanation: 'Penyebut sudah sama ($7$), urutkan pembilang dari yang terkecil: $1, 3, 4, 6$.'
+            },
+            {
+                id: 20, type: 'pg', topic: 'Mengurutkan Pecahan',
+                question: 'Urutan pecahan $\\frac{2}{5}, \\frac{2}{9}, \\frac{2}{3}, \\frac{2}{7}$ dari yang terbesar ke terkecil adalah ...',
+                options: [
+                    '$\\frac{2}{9}, \\frac{2}{7}, \\frac{2}{5}, \\frac{2}{3}$',
+                    '$\\frac{2}{3}, \\frac{2}{5}, \\frac{2}{7}, \\frac{2}{9}$',
+                    '$\\frac{2}{3}, \\frac{2}{7}, \\frac{2}{5}, \\frac{2}{9}$',
+                    '$\\frac{2}{5}, \\frac{2}{3}, \\frac{2}{7}, \\frac{2}{9}$'
+                ],
+                correctIndex: 1,
+                explanation: 'Pembilang semuanya sama ($2$). Pecahan dengan penyebut paling kecil memiliki nilai paling besar, jadi urutannya $\\frac{2}{3}, \\frac{2}{5}, \\frac{2}{7}, \\frac{2}{9}$.'
+            },
+            {
+                id: 21, type: 'pg', topic: 'Mengurutkan Pecahan',
+                question: 'Urutan pecahan $\\frac{1}{2}, \\frac{2}{3}, \\frac{1}{4}, \\frac{5}{6}$ dari yang terkecil ke terbesar adalah ...',
+                options: [
+                    '$\\frac{1}{4}, \\frac{1}{2}, \\frac{2}{3}, \\frac{5}{6}$',
+                    '$\\frac{1}{2}, \\frac{1}{4}, \\frac{2}{3}, \\frac{5}{6}$',
+                    '$\\frac{5}{6}, \\frac{2}{3}, \\frac{1}{2}, \\frac{1}{4}$',
+                    '$\\frac{1}{4}, \\frac{2}{3}, \\frac{1}{2}, \\frac{5}{6}$'
+                ],
+                correctIndex: 0,
+                explanation: 'Samakan penyebut ke $12$: $\\frac{1}{4}=\\frac{3}{12}$, $\\frac{1}{2}=\\frac{6}{12}$, $\\frac{2}{3}=\\frac{8}{12}$, $\\frac{5}{6}=\\frac{10}{12}$.'
+            },
+            {
+                id: 22, type: 'pg', topic: 'Mengurutkan Pecahan',
+                question: 'Urutan pecahan $\\frac{3}{4}, \\frac{5}{8}, \\frac{1}{2}, \\frac{7}{8}$ dari yang terbesar ke terkecil adalah ...',
+                options: [
+                    '$\\frac{7}{8}, \\frac{5}{8}, \\frac{3}{4}, \\frac{1}{2}$',
+                    '$\\frac{7}{8}, \\frac{3}{4}, \\frac{5}{8}, \\frac{1}{2}$',
+                    '$\\frac{1}{2}, \\frac{5}{8}, \\frac{3}{4}, \\frac{7}{8}$',
+                    '$\\frac{3}{4}, \\frac{7}{8}, \\frac{5}{8}, \\frac{1}{2}$'
+                ],
+                correctIndex: 1,
+                explanation: 'Samakan penyebut ke $8$: $\\frac{7}{8}$, $\\frac{3}{4}=\\frac{6}{8}$, $\\frac{5}{8}$, dan $\\frac{1}{2}=\\frac{4}{8}$.'
+            },
+            {
+                id: 23, type: 'pg', topic: 'Mengurutkan Pecahan',
+                question: 'Diketahui pecahan $\\frac{1}{3}, \\frac{5}{6}, \\frac{4}{9}, \\frac{3}{8}$. Jika diurutkan dari yang terkecil ke terbesar, maka pecahan yang berada pada urutan pertama adalah ...',
+                options: ['$\\frac{1}{3}$', '$\\frac{5}{6}$', '$\\frac{4}{9}$', '$\\frac{3}{8}$'],
+                correctIndex: 0,
+                explanation: 'Samakan penyebut ke $72$: $\\frac{1}{3}=\\frac{24}{72}$, $\\frac{3}{8}=\\frac{27}{72}$, $\\frac{4}{9}=\\frac{32}{72}$, $\\frac{5}{6}=\\frac{60}{72}$. Yang paling kecil adalah $\\frac{1}{3}$.'
+            },
+            {
+                id: 24, type: 'pg', topic: 'Mengurutkan Pecahan',
+                question: 'Bilqis memiliki empat pita dengan panjang masing-masing $\\frac{2}{3}$ m, $\\frac{3}{5}$ m, $\\frac{5}{6}$ m, dan $\\frac{1}{2}$ m. Urutan pita dari yang paling pendek ke paling panjang adalah ...',
+                options: [
+                    '$\\frac{1}{2}, \\frac{3}{5}, \\frac{2}{3}, \\frac{5}{6}$',
+                    '$\\frac{1}{2}, \\frac{2}{3}, \\frac{3}{5}, \\frac{5}{6}$',
+                    '$\\frac{5}{6}, \\frac{2}{3}, \\frac{3}{5}, \\frac{1}{2}$',
+                    '$\\frac{3}{5}, \\frac{1}{2}, \\frac{2}{3}, \\frac{5}{6}$'
+                ],
+                correctIndex: 0,
+                explanation: 'Samakan penyebut ke $30$: $\\frac{1}{2}=\\frac{15}{30}$, $\\frac{3}{5}=\\frac{18}{30}$, $\\frac{2}{3}=\\frac{20}{30}$, $\\frac{5}{6}=\\frac{25}{30}$.'
+            },
+            {
+                id: 25, type: 'pg', topic: 'Mengurutkan Pecahan, Desimal & Persen',
+                question: 'Urutan bilangan $0,4$; $25\\%$; $\\frac{3}{5}$; $0,15$ dari yang terkecil ke terbesar adalah ...',
+                options: [
+                    '$0,15$; $25\\%$; $0,4$; $\\frac{3}{5}$',
+                    '$0,15$; $0,4$; $25\\%$; $\\frac{3}{5}$',
+                    '$25\\%$; $0,15$; $0,4$; $\\frac{3}{5}$',
+                    '$\\frac{3}{5}$; $0,4$; $25\\%$; $0,15$'
+                ],
+                correctIndex: 0,
+                explanation: 'Ubah ke desimal: $0,15$; $25\\%=0,25$; $0,4=0,40$; dan $\\frac{3}{5}=0,60$.'
+            },
+            {
+                id: 26, type: 'pg', topic: 'Mengurutkan Pecahan, Desimal & Persen',
+                question: 'Urutan bilangan $\\frac{1}{2}$; $0,75$; $60\\%$; $\\frac{1}{4}$ dari yang terbesar ke terkecil adalah ...',
+                options: [
+                    '$0,75$; $60\\%$; $\\frac{1}{2}$; $\\frac{1}{4}$',
+                    '$0,75$; $\\frac{1}{2}$; $60\\%$; $\\frac{1}{4}$',
+                    '$\\frac{1}{4}$; $\\frac{1}{2}$; $60\\%$; $0,75$',
+                    '$60\\%$; $0,75$; $\\frac{1}{2}$; $\\frac{1}{4}$'
+                ],
+                correctIndex: 0,
+                explanation: 'Ubah ke desimal: $0,75$; $60\\%=0,60$; $\\frac{1}{2}=0,50$; dan $\\frac{1}{4}=0,25$.'
+            },
+            {
+                id: 27, type: 'pg', topic: 'Mengurutkan Pecahan, Desimal & Persen',
+                question: 'Perhatikan deretan bilangan berikut: $80\\%$; $0,65$; $\\frac{7}{10}$; $0,85$. Jika diurutkan dari yang terkecil, urutan yang benar adalah ...',
+                options: [
+                    '$0,65$; $80\\%$; $\\frac{7}{10}$; $0,85$',
+                    '$0,65$; $\\frac{7}{10}$; $80\\%$; $0,85$',
+                    '$\\frac{7}{10}$; $0,65$; $80\\%$; $0,85$',
+                    '$0,85$; $80\\%$; $\\frac{7}{10}$; $0,65$'
+                ],
+                correctIndex: 1,
+                explanation: 'Ubah ke desimal: $0,65$; $\\frac{7}{10}=0,70$; $80\\%=0,80$; dan $0,85$.'
+            },
+            {
+                id: 28, type: 'pg', topic: 'Mengurutkan Pecahan, Desimal & Persen',
+                question: 'Urutan bilangan $1,2$; $95\\%$; $\\frac{4}{5}$; $1\\frac{1}{10}$ dari yang terbesar ke terkecil adalah ...',
+                options: [
+                    '$1,2$; $1\\frac{1}{10}$; $95\\%$; $\\frac{4}{5}$',
+                    '$1\\frac{1}{10}$; $1,2$; $95\\%$; $\\frac{4}{5}$',
+                    '$1,2$; $95\\%$; $1\\frac{1}{10}$; $\\frac{4}{5}$',
+                    '$\\frac{4}{5}$; $95\\%$; $1\\frac{1}{10}$; $1,2$'
+                ],
+                correctIndex: 0,
+                explanation: 'Ubah ke desimal: $1,2=1,20$; $1\\frac{1}{10}=1,10$; $95\\%=0,95$; dan $\\frac{4}{5}=0,80$.'
+            },
+            {
+                id: 29, type: 'pg', topic: 'Mengurutkan Pecahan, Desimal & Persen',
+                question: 'Dalam sebuah lomba lari, catatan waktu empat siswa adalah: Edo $0,8$ menit, Beni $\\frac{3}{4}$ menit, Siti $70\\%$ menit, dan Dayu $0,85$ menit. Siswa yang berlari paling cepat (waktu paling sedikit) adalah ...',
+                options: ['Edo', 'Beni', 'Siti', 'Dayu'],
+                correctIndex: 2,
+                explanation: 'Waktu dalam desimal: Edo $0,80$; Beni $0,75$; Siti $0,70$; Dayu $0,85$. Waktu terkecil (tercepat) adalah Siti ($0,70$ menit).'
+            },
+            {
+                id: 30, type: 'pg', topic: 'Mengurutkan Pecahan, Desimal & Persen',
+                question: 'Urutan yang benar dari yang terkecil ke terbesar untuk kelompok bilangan $\\frac{3}{8}$, $40\\%$, $0,35$, $\\frac{2}{5}$ adalah ...',
+                options: [
+                    '$0,35$; $\\frac{3}{8}$; $40\\%$; $\\frac{2}{5}$',
+                    '$\\frac{3}{8}$; $0,35$; $40\\%$; $\\frac{2}{5}$',
+                    '$0,35$; $40\\%$; $\\frac{3}{8}$; $\\frac{2}{5}$',
+                    '$40\\%$; $\\frac{2}{5}$; $\\frac{3}{8}$; $0,35$'
+                ],
+                correctIndex: 0,
+                explanation: 'Ubah ke desimal: $0,35$; $\\frac{3}{8}=0,375$; $40\\%=0,40$; dan $\\frac{2}{5}=0,40$.'
+            },
+
+            // --- BAGIAN II: URAIAN / ESAI (31 - 40) ---
+            {
+                id: 31, essayNum: 1, type: 'essay', topic: 'Uraian - Pecahan Senilai',
+                question: 'Tentukan 3 pecahan yang senilai dengan $\\frac{4}{7}$!',
+                sampleAnswer: 'Pecahan yang senilai dengan $\\frac{4}{7}$ adalah $\\frac{8}{14}$, $\\frac{12}{21}$, dan $\\frac{16}{28}$ (diperoleh dengan mengalikan pembilang dan penyebut masing-masing dengan $2$, $3$, dan $4$).'
+            },
+            {
+                id: 32, essayNum: 2, type: 'essay', topic: 'Uraian - Konversi Pecahan',
+                question: 'Ubahlah pecahan biasa $\\frac{3}{5}$ dan $\\frac{7}{20}$ menjadi bentuk desimal dan persen!',
+                sampleAnswer: '<ul class="list-disc pl-5 space-y-1"><li>$\\frac{3}{5} = \\frac{6}{10} = 0,6$ (desimal) dan $\\frac{60}{100} = 60\\%$ (persen).</li><li>$\\frac{7}{20} = \\frac{35}{100} = 0,35$ (desimal) dan $35\\%$ (persen).</li></ul>'
+            },
+            {
+                id: 33, essayNum: 3, type: 'essay', topic: 'Uraian - Membandingkan Bilangan',
+                question: 'Isilah titik-titik berikut dengan tanda $<$, $>$, atau $=$ disertai cara membuktikannya:<br>a. $\\frac{5}{6} \\dots \\frac{7}{9}$<br>b. $0,65 \\dots \\frac{5}{8}$<br>c. $72\\% \\dots 0,72$',
+                sampleAnswer: '<ul class="list-disc pl-5 space-y-1"><li><strong>a.</strong> $\\frac{5}{6} > \\frac{7}{9}$ (karena $\\frac{15}{18} > \\frac{14}{18}$)</li><li><strong>b.</strong> $0,65 > \\frac{5}{8}$ (karena $\\frac{5}{8} = 0,625$, sehingga $0,65 > 0,625$)</li><li><strong>c.</strong> $72\\% = 0,72$ (karena $72\\% = \\frac{72}{100} = 0,72$)</li></ul>'
+            },
+            {
+                id: 34, essayNum: 4, type: 'essay', topic: 'Uraian - Mengurutkan Pecahan',
+                question: 'Urutkan pecahan-pecahan berikut dari yang <strong>terkecil ke terbesar</strong>:<br><div class="my-2 font-semibold text-indigo-900">$\\frac{6}{8}, \\quad \\frac{2}{8}, \\quad \\frac{3}{7}, \\quad \\frac{5}{9}$</div>',
+                sampleAnswer: 'Ubah ke desimal: $\\frac{6}{8} = 0,75$; $\\frac{2}{8} = 0,25$; $\\frac{3}{7} \\approx 0,43$; $\\frac{5}{9} \\approx 0,56$.<br><strong>Urutan terkecil ke terbesar:</strong> $\\frac{2}{8}, \\frac{3}{7}, \\frac{5}{9}, \\frac{6}{8}$.'
+            },
+            {
+                id: 35, essayNum: 5, type: 'essay', topic: 'Uraian - Mengurutkan Pecahan',
+                question: 'Urutkan pecahan-pecahan berikut dari yang <strong>terkecil ke terbesar</strong>:<br><div class="my-2 font-semibold text-indigo-900">$\\frac{1}{3}, \\quad \\frac{5}{6}, \\quad \\frac{4}{9}, \\quad \\frac{3}{8}$</div>',
+                sampleAnswer: 'Samakan penyebut ke KPK $72$: $\\frac{1}{3} = \\frac{24}{72}$; $\\frac{5}{6} = \\frac{60}{72}$; $\\frac{4}{9} = \\frac{32}{72}$; $\\frac{3}{8} = \\frac{27}{72}$.<br><strong>Urutan terkecil ke terbesar:</strong> $\\frac{1}{3}, \\frac{3}{8}, \\frac{4}{9}, \\frac{5}{6}$.'
+            },
+            {
+                id: 36, essayNum: 6, type: 'essay', topic: 'Uraian - Mengurutkan Pecahan',
+                question: 'Urutkan pecahan-pecahan berikut dari yang <strong>terbesar ke terkecil</strong>:<br><div class="my-2 font-semibold text-indigo-900">$\\frac{2}{7}, \\quad \\frac{8}{6}, \\quad \\frac{5}{9}, \\quad \\frac{4}{8}$</div>',
+                sampleAnswer: 'Ubah ke desimal: $\\frac{2}{7} \\approx 0,29$; $\\frac{8}{6} \\approx 1,33$; $\\frac{5}{9} \\approx 0,56$; $\\frac{4}{8} = 0,50$.<br><strong>Urutan terbesar ke terkecil:</strong> $\\frac{8}{6}, \\frac{5}{9}, \\frac{4}{8}, \\frac{2}{7}$.'
+            },
+            {
+                id: 37, essayNum: 7, type: 'essay', topic: 'Uraian - Mengurutkan Campuran',
+                question: 'Urutkan kelompok bilangan berikut dari yang <strong>terkecil ke terbesar</strong>:<br><div class="my-2 font-semibold text-indigo-900">$0,75; \\quad \\frac{4}{5}; \\quad 65\\%; \\quad 0,7$</div>',
+                sampleAnswer: 'Ubah semua ke desimal: $0,75$; $\\frac{4}{5} = 0,80$; $65\\% = 0,65$; $0,7 = 0,70$.<br><strong>Urutan terkecil ke terbesar:</strong> $65\\%; \\; 0,7; \\; 0,75; \\; \\frac{4}{5}$.'
+            },
+            {
+                id: 38, essayNum: 8, type: 'essay', topic: 'Uraian - Mengurutkan Campuran',
+                question: 'Urutkan kelompok bilangan berikut dari yang <strong>terbesar ke terkecil</strong>:<br><div class="my-2 font-semibold text-indigo-900">$45\\%; \\quad 0,5; \\quad \\frac{2}{5}; \\quad 55\\%; \\quad 0,35$</div>',
+                sampleAnswer: 'Ubah semua ke desimal: $45\\% = 0,45$; $0,5 = 0,50$; $\\frac{2}{5} = 0,40$; $55\\% = 0,55$; $0,35$.<br><strong>Urutan terbesar ke terkecil:</strong> $55\\%; \\; 0,5; \\; 45\\%; \\; \\frac{2}{5}; \\; 0,35$.'
+            },
+            {
+                id: 39, essayNum: 9, type: 'essay', topic: 'Uraian - Soal Cerita',
+                question: 'Ibu membeli $\\frac{3}{4}$ kg gula pasir, $0,5$ kg tepung terigu, $80\\%$ kg mentega, dan $\\frac{2}{5}$ kg cokelat bubuk. Urutkan belanjaan Ibu dari yang <strong>paling ringan hingga yang paling berat</strong>!',
+                sampleAnswer: 'Ubah berat ke desimal: Gula $= 0,75$ kg; Tepung $= 0,50$ kg; Mentega $= 0,80$ kg; Cokelat $= 0,40$ kg.<br><strong>Urutan dari paling ringan ke paling berat:</strong> Cokelat bubuk ($\\frac{2}{5}$ kg), Tepung terigu ($0,5$ kg), Gula pasir ($\\frac{3}{4}$ kg), Mentega ($80\\%$ kg).'
+            },
+            {
+                id: 40, essayNum: 10, type: 'essay', topic: 'Uraian - Soal Cerita',
+                question: 'Pada ulangan harian Matematika, Andi menjawab benar $\\frac{17}{20}$ bagian soal, Budi menjawab benar $80\\%$ bagian soal, dan Cici menjawab benar $0,9$ bagian soal. Siapakah yang mendapatkan nilai tertinggi dan siapakah yang mendapatkan nilai terendah? Jelaskan!',
+                sampleAnswer: 'Ubah nilai ke persen: Andi $= \\frac{17}{20} \\times 100\\% = 85\\%$; Budi $= 80\\%$; Cici $= 0,9 \\times 100\\% = 90\\%$.<br><strong>Kesimpulan:</strong> Nilai tertinggi diraih oleh <strong>Cici</strong> ($90\\%$) dan nilai terendah diraih oleh <strong>Budi</strong> ($80\\%$).'
+            }
+        ];
+
+        // ==========================================
+        // STATE & LOCAL STORAGE MANAGEMENT
+        // ==========================================
+        const STORAGE_KEY = 'kuis_mtk_kls4_pecahan_v1';
+
+        let appState = {
+            studentName: '',
+            studentClass: '',
+            currentIndex: 0,
+            answers: {} // Format: { questionId: { selectedIndex: number } atau { text: string, checked: boolean } }
+        };
+
+        // Muat data dari localStorage saat halaman dibuka
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = { ...appState, ...parsed };
+                }
+            } catch (e) {
+                console.error('Gagal memuat state dari localStorage:', e);
+            }
+
+            // Sinkronkan input identitas
+            document.getElementById('student-name').value = appState.studentName || '';
+            document.getElementById('student-class').value = appState.studentClass || '';
+        }
+
+        // Simpan data ke localStorage setiap kali ada perubahan
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                const indicator = document.getElementById('save-indicator');
+                indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Tersimpan (${new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'})})</span>`;
+            } catch (e) {
+                console.error('Gagal menyimpan ke localStorage:', e);
+            }
+        }
+
+        // Event listener input nama dan kelas
+        document.getElementById('student-name').addEventListener('input', (e) => {
+            appState.studentName = e.target.value;
+            saveState();
+        });
+        document.getElementById('student-class').addEventListener('input', (e) => {
+            appState.studentClass = e.target.value;
+            saveState();
+        });
+
+        // ==========================================
+        // RENDERING SOAL & NAVIGASI
+        // ==========================================
+        function renderQuestion() {
+            const q = questionsData[appState.currentIndex];
+            const userAnswer = appState.answers[q.id];
+
+            // Update Badge Header Soal
+            const qNumBadge = document.getElementById('q-number-badge');
+            const qTypeBadge = document.getElementById('q-type-badge');
+            const qTopicBadge = document.getElementById('q-topic-badge');
+
+            if (q.type === 'pg') {
+                qNumBadge.textContent = `Soal PG #${q.id}`;
+                qTypeBadge.textContent = 'Pilihan Ganda';
+                qTypeBadge.className = 'bg-blue-50 text-blue-700 text-xs font-semibold px-2.5 py-1 rounded-lg';
+            } else {
+                qNumBadge.textContent = `Soal Esai #${q.essayNum}`;
+                qTypeBadge.textContent = 'Uraian / Esai';
+                qTypeBadge.className = 'bg-amber-50 text-amber-700 text-xs font-semibold px-2.5 py-1 rounded-lg';
+            }
+            qTopicBadge.textContent = q.topic;
+
+            // Render Teks Soal
+            const qContainer = document.getElementById('question-container');
+            qContainer.classList.remove('fade-in');
+            void qContainer.offsetWidth; // trigger reflow animasi
+            qContainer.classList.add('fade-in');
+
+            document.getElementById('question-text').innerHTML = q.question;
+
+            const answerArea = document.getElementById('answer-area');
+            const feedbackBox = document.getElementById('feedback-box');
+            answerArea.innerHTML = '';
+            feedbackBox.classList.add('hidden');
+            feedbackBox.innerHTML = '';
+
+            // Render Pilihan Ganda
+            if (q.type === 'pg') {
+                const optionLabels = ['A', 'B', 'C', 'D'];
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    
+                    let btnStyle = 'border-slate-200 bg-white hover:bg-indigo-50/50 hover:border-indigo-300 text-slate-800';
+                    let badgeStyle = 'bg-slate-100 text-slate-700';
+                    let statusIcon = '';
+
+                    // Jika soal sudah dijawab, tampilkan status benar/salah
+                    if (userAnswer !== undefined && userAnswer.selectedIndex !== undefined) {
+                        const isSelected = userAnswer.selectedIndex === idx;
+                        const isCorrect = q.correctIndex === idx;
+
+                        if (isCorrect) {
+                            btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500';
+                            badgeStyle = 'bg-emerald-600 text-white';
+                            statusIcon = `<span class="ml-auto text-emerald-600 font-bold text-sm flex items-center gap-1">✓ Benar</span>`;
+                        } else if (isSelected && !isCorrect) {
+                            btnStyle = 'border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500';
+                            badgeStyle = 'bg-rose-600 text-white';
+                            statusIcon = `<span class="ml-auto text-rose-600 font-bold text-sm flex items-center gap-1">✕ Pilihanmu</span>`;
+                        } else {
+                            btnStyle = 'border-slate-200 bg-slate-50/60 text-slate-500 opacity-75';
+                        }
+                    }
+
+                    btn.className = `w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition-all flex items-center gap-3.5 ${btnStyle}`;
+                    btn.innerHTML = `
+                        <span class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 ${badgeStyle}">${optionLabels[idx]}</span>
+                        <span class="text-sm sm:text-base font-medium">${opt}</span>
+                        ${statusIcon}
+                    `;
+
+                    btn.onclick = () => selectMultipleChoice(q.id, idx);
+                    answerArea.appendChild(btn);
+                });
+
+                // Tampilkan kotak penjelasan langsung jika sudah dijawab
+                if (userAnswer !== undefined && userAnswer.selectedIndex !== undefined) {
+                    const isUserCorrect = userAnswer.selectedIndex === q.correctIndex;
+                    feedbackBox.classList.remove('hidden');
+                    if (isUserCorrect) {
+                        feedbackBox.className = 'mt-6 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 fade-in';
+                        feedbackBox.innerHTML = `
+                            <div class="flex items-center gap-2 font-bold text-emerald-800 mb-1.5">
+                                <span class="bg-emerald-600 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">✓</span>
+                                Jawaban Kamu Benar! Hebat!
+                            </div>
+                            <p class="text-sm leading-relaxed text-emerald-900"><strong>Pembahasan:</strong> ${q.explanation}</p>
+                        `;
+                    } else {
+                        const correctLetter = ['A', 'B', 'C', 'D'][q.correctIndex];
+                        feedbackBox.className = 'mt-6 p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-900 fade-in';
+                        feedbackBox.innerHTML = `
+                            <div class="flex items-center gap-2 font-bold text-rose-800 mb-1.5">
+                                <span class="bg-rose-600 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">✕</span>
+                                Kurang Tepat! Jawaban yang benar adalah ${correctLetter}.
+                            </div>
+                            <p class="text-sm leading-relaxed text-rose-900"><strong>Pembahasan:</strong> ${q.explanation}</p>
+                        `;
+                    }
+                }
+            } 
+            // Render Soal Esai / Uraian
+            else {
+                const currentText = (userAnswer && userAnswer.text) ? userAnswer.text : '';
+                const isChecked = (userAnswer && userAnswer.checked) ? true : false;
+
+                const textarea = document.createElement('textarea');
+                textarea.rows = 4;
+                textarea.placeholder = 'Tuliskan langkah penyelesaian dan jawabanmu di sini...';
+                textarea.value = currentText;
+                textarea.className = 'w-full p-4 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-sm sm:text-base text-slate-800 transition';
+                
+                textarea.addEventListener('input', (e) => {
+                    if (!appState.answers[q.id]) appState.answers[q.id] = {};
+                    appState.answers[q.id].text = e.target.value;
+                    saveState();
+                    updateStatsAndNav();
+                });
+
+                const checkBtn = document.createElement('button');
+                checkBtn.type = 'button';
+                checkBtn.className = 'mt-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm rounded-xl shadow-sm transition inline-flex items-center gap-2';
+                checkBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    Simpan & Cocokkan Kunci Pembahasan
+                `;
+                checkBtn.onclick = () => {
+                    if (!appState.answers[q.id]) appState.answers[q.id] = { text: textarea.value };
+                    appState.answers[q.id].checked = true;
+                    saveState();
+                    renderQuestion();
+                    updateStatsAndNav();
+                };
+
+                answerArea.appendChild(textarea);
+                answerArea.appendChild(checkBtn);
+
+                if (isChecked) {
+                    feedbackBox.classList.remove('hidden');
+                    feedbackBox.className = 'mt-5 p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 fade-in';
+                    feedbackBox.innerHTML = `
+                        <div class="font-bold text-amber-900 mb-1.5 flex items-center gap-2">
+                            <span>🔑 Kunci Jawaban & Pembahasan Esai #${q.essayNum}:</span>
+                        </div>
+                        <div class="text-sm leading-relaxed text-amber-950">${q.sampleAnswer}</div>
+                    `;
+                }
+            }
+
+            // Update status tombol Prev/Next
+            document.getElementById('btn-prev').disabled = appState.currentIndex === 0;
+            const nextBtn = document.getElementById('btn-next');
+            if (appState.currentIndex === questionsData.length - 1) {
+                nextBtn.innerHTML = `Selesai & Rekap ✓`;
+                nextBtn.className = 'px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2';
+            } else {
+                nextBtn.innerHTML = `Selanjutnya <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>`;
+                nextBtn.className = 'px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2';
+            }
+
+            document.getElementById('progress-text').textContent = `${appState.currentIndex + 1} dari ${questionsData.length}`;
+
+            // Render ulang rumus matematika MathJax
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                MathJax.typesetPromise([document.getElementById('question-container')]).catch((err) => console.log(err));
+            }
+        }
+
+        // Handler saat memilih opsi Pilihan Ganda
+        function selectMultipleChoice(questionId, optionIndex) {
+            appState.answers[questionId] = { selectedIndex: optionIndex };
+            saveState();
+            renderQuestion();
+            updateStatsAndNav();
+        }
+
+        // ==========================================
+        // NAVIGASI GRID & STATISTIK SKOR
+        // ==========================================
+        function updateStatsAndNav() {
+            const navPg = document.getElementById('nav-grid-pg');
+            const navEssay = document.getElementById('nav-grid-essay');
+            navPg.innerHTML = '';
+            navEssay.innerHTML = '';
+
+            let pgCorrectCount = 0;
+            let totalAnswered = 0;
+
+            questionsData.forEach((q, idx) => {
+                const ans = appState.answers[q.id];
+                const isCurrent = idx === appState.currentIndex;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    appState.currentIndex = idx;
+                    saveState();
+                    renderQuestion();
+                    updateStatsAndNav();
+                };
+
+                let colorClass = 'bg-slate-100 text-slate-700 hover:bg-slate-200';
+
+                if (q.type === 'pg') {
+                    btn.textContent = q.id;
+                    if (ans && ans.selectedIndex !== undefined) {
+                        totalAnswered++;
+                        if (ans.selectedIndex === q.correctIndex) {
+                            pgCorrectCount++;
+                            colorClass = 'bg-emerald-500 text-white hover:bg-emerald-600';
+                        } else {
+                            colorClass = 'bg-rose-500 text-white hover:bg-rose-600';
+                        }
+                    }
+                    if (isCurrent) {
+                        colorClass += ' ring-2 ring-offset-1 ring-indigo-600 font-extrabold';
+                    }
+                    btn.className = `h-9 rounded-lg text-xs font-bold transition flex items-center justify-center ${colorClass}`;
+                    navPg.appendChild(btn);
+                } else {
+                    btn.textContent = `E${q.essayNum}`;
+                    if (ans && ((ans.text && ans.text.trim().length > 0) || ans.checked)) {
+                        totalAnswered++;
+                        colorClass = 'bg-amber-500 text-white hover:bg-amber-600';
+                    }
+                    if (isCurrent) {
+                        colorClass += ' ring-2 ring-offset-1 ring-indigo-600 font-extrabold';
+                    }
+                    btn.className = `h-9 rounded-lg text-xs font-bold transition flex items-center justify-center ${colorClass}`;
+                    navEssay.appendChild(btn);
+                }
+            });
+
+            // Update Skor Header & Progress Bar
+            document.getElementById('header-score').textContent = `${pgCorrectCount} / 30`;
+            document.getElementById('answered-count').textContent = `${totalAnswered} / 40 Terjawab`;
+            const pct = Math.round((totalAnswered / questionsData.length) * 100);
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        function prevQuestion() {
+            if (appState.currentIndex > 0) {
+                appState.currentIndex--;
+                saveState();
+                renderQuestion();
+                updateStatsAndNav();
+            }
+        }
+
+        function nextQuestion() {
+            if (appState.currentIndex < questionsData.length - 1) {
+                appState.currentIndex++;
+                saveState();
+                renderQuestion();
+                updateStatsAndNav();
+            } else {
+                openSummaryModal();
+            }
+        }
+
+        // ==========================================
+        // MODAL RESET & MODAL REKAP HASIL
+        // ==========================================
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmReset() {
+            localStorage.removeItem(STORAGE_KEY);
+            appState = {
+                studentName: '',
+                studentClass: '',
+                currentIndex: 0,
+                answers: {}
+            };
+            document.getElementById('student-name').value = '';
+            document.getElementById('student-class').value = '';
+            closeResetModal();
+            renderQuestion();
+            updateStatsAndNav();
+        }
+
+        function openSummaryModal() {
+            let pgCorrect = 0;
+            let pgWrong = 0;
+            let essayDone = 0;
+
+            questionsData.forEach((q) => {
+                const ans = appState.answers[q.id];
+                if (q.type === 'pg') {
+                    if (ans && ans.selectedIndex !== undefined) {
+                        if (ans.selectedIndex === q.correctIndex) pgCorrect++;
+                        else pgWrong++;
+                    }
+                } else {
+                    if (ans && ((ans.text && ans.text.trim().length > 0) || ans.checked)) {
+                        essayDone++;
+                    }
+                }
+            });
+
+            const grade = Math.round((pgCorrect / 30) * 100);
+
+            document.getElementById('summary-name').textContent = appState.studentName.trim() || '(Belum diisi)';
+            document.getElementById('summary-class').textContent = appState.studentClass.trim() || '(Belum diisi)';
+            document.getElementById('summary-correct').textContent = pgCorrect;
+            document.getElementById('summary-wrong').textContent = pgWrong;
+            document.getElementById('summary-grade').textContent = grade;
+            document.getElementById('summary-essay-status').textContent = `${essayDone} dari 10 soal esai telah diisi/dicocokkan dengan kunci jawaban.`;
+
+            const modal = document.getElementById('summary-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSummaryModal() {
+            const modal = document.getElementById('summary-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Inisialisasi aplikasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderQuestion();
+            updateStatsAndNav();
+        });
+    </script>
+</body>
+</html>
